@@ -37,7 +37,7 @@ function drawDigitalBook(c,id,demo=false,profile={}){
  const view=document.createElement('div');view.className='bookspread';const nav=document.createElement('div');nav.className='booknav';const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');prev.textContent='← Назад';next.textContent='Далее →';nav.append(prev,label,next);root.append(view,nav);
  function paint(){view.innerHTML=pages.slice(spread*2,spread*2+2).map(([cls,body],i)=>'<article class="bookpage '+cls+'"><div class="bookbrand">ОПГ «ЧУДО» • ВНЕ БАЛАНСА</div>'+body+'<div class="folio">№ '+number+' • '+String(spread*2+i+1).padStart(2,'0')+'</div></article>').join('');label.textContent='Разворот '+(spread+1)+' из 4';prev.disabled=spread===0;next.disabled=spread===3;}
  prev.onclick=()=>{if(spread>0){spread--;paint()}};next.onclick=()=>{if(spread<3){spread++;paint()}};paint();
- const extra=document.createElement('aside');extra.className='bookextra';extra.innerHTML='<h3>Цифровое дополнение</h3><div>'+['Чудокоины','Конкурсы','Документы','Уведомления'].map(x=>'<p>'+x+'<small>Пока не подключено</small></p>').join('')+'</div>';root.append(extra);const certButton=document.createElement('button');certButton.textContent='Мои справки';certButton.onclick=()=>{if(testBook&&!preview){c.replaceChildren();renderCertificates(c);}else if(allowed.has('certs'))show('certs');else alert('Бюро открывается 4 декабря');};extra.append(certButton);
+
 }
 
 function renderBook(c,mode='login'){
@@ -144,7 +144,7 @@ async function refreshSections(){
  if((!preview&&Date.now()<launchAt))return;
  if(currentSession&&currentSession.expires_at*1000<=Date.now()){currentSession=null;currentParticipant=null;}
  const headers={apikey:PUBLIC_KEY};if(currentSession)headers.Authorization='Bearer '+currentSession.access_token;
- try{const r=await fetch(API+'/rest/v1/site_sections?select=code,title&order=sort_order',{headers,cache:'no-store'});if(!r.ok)throw Error();const rows=await r.json();if(!Array.isArray(rows))throw Error();if(version!==requestVersion)return;allowed=new Set(rows.map(x=>sectionMap[x.code]).filter(Boolean));if(allowed.has('book')&&Date.now()>=Date.parse('2026-12-04T00:00:00+05:00'))allowed.add('certs');$('accessStatus').textContent=allowed.size?'':'Разделы пока недоступны.';$('refreshAccess').hidden=true;}
+ try{const r=await fetch(API+'/rest/v1/site_sections?select=code,title&order=sort_order',{headers,cache:'no-store'});if(!r.ok)throw Error();const rows=await r.json();if(!Array.isArray(rows))throw Error();if(version!==requestVersion)return;allowed=new Set(rows.map(x=>sectionMap[x.code]).filter(Boolean));if(Date.now()<Date.parse('2026-12-04T00:00:00+05:00'))allowed.delete('fund');if(allowed.has('book')&&Date.now()>=Date.parse('2026-12-04T00:00:00+05:00'))allowed.add('certs');$('accessStatus').textContent=allowed.size?'':'Разделы пока недоступны.';$('refreshAccess').hidden=true;}
  catch{if(version!==requestVersion)return;allowed.clear();$('accessStatus').textContent='Не удалось получить список доступных разделов. Попробуйте ещё раз.';$('refreshAccess').hidden=false;}
  for(const b of $('menu').children)b.hidden=!allowed.has(b.dataset.section);
  if(!$('panel').hidden){const active=tiles.find(t=>t[1]===$('heading').textContent);if(active&&!allowed.has(active[3])){$('panel').hidden=true;$('content').replaceChildren();$('menu').hidden=!$('welcome').hidden;}}
