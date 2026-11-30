@@ -125,7 +125,7 @@ async function renderCertificates(c){
  }catch(e){add(root,'p',e.message);}
 }
 function renderExpert(c){
- c.innerHTML=scene+`<h3>Кабинет независимого эксперта</h3><p>Лицензия отсутствует. Самоуверенность в наличии.</p><p><small>Развлекательная консультация. Не вводите личные или рабочие конфиденциальные данные.</small></p><div id="expertLog" aria-live="polite" style="display:grid;gap:10px;max-height:420px;overflow:auto"></div><form class="authform"><label>Ваш вопрос Еноту<input name="question" maxlength="500" required placeholder="Енот, как пережить закрытие года?"></label><button>Получить консультацию</button></form><button id="expertReset">Новая консультация</button><p><small>Енот выбирает ответы из собственной тематической картотеки. Это шуточная консультация, не ИИ.</small></p>`;
+ c.innerHTML=scene+`<h3>Кабинет независимого эксперта</h3><p>Лицензия отсутствует. Самоуверенность в наличии.</p><p><small>Развлекательная консультация. Не вводите личные или рабочие конфиденциальные данные.</small></p><div id="expertLog" aria-live="polite" style="display:grid;gap:10px;max-height:420px;overflow:auto"></div><form class="authform"><label>Ваш вопрос Еноту<input name="question" maxlength="500" required placeholder="Енот, как пережить закрытие года?"></label><button>Получить консультацию</button></form><button id="expertReset">Новая консультация</button>`;
  const log=c.querySelector('#expertLog'),f=c.querySelector('form'),used=new Set();
  function add(who,msg){const p=document.createElement('p');p.style.cssText='margin:0;padding:12px;border-radius:12px;background:#49382a;white-space:pre-wrap';p.textContent=who+': '+msg;log.append(p);log.scrollTop=log.scrollHeight;}
  add('Енот','Приём открыт. Излагайте обстоятельства дела.');
