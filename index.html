@@ -135,7 +135,7 @@ function renderExpert(c){
  c.querySelector('#expertReset').onclick=()=>renderExpert(c);
 }
 
-const launchAt=Date.parse('2026-12-01T00:00:00Z');
+const launchAt=Date.parse('2026-11-30T22:28:00+05:00');
 const sectionMap={advent:'calendar',workbook:'book',raccoon:'raccoon',documents:'docs',fund:'fund'};
 let allowed=new Set(), requestVersion=0, launched=false;
 function memberAccess(){return ownerPreview||!!(currentSession&&currentSession.access_token&&currentSession.expires_at*1000>Date.now());}
