@@ -70,7 +70,26 @@ let ownerPreview=false;
 const ownerRequested=new URLSearchParams(location.search).get('owner_preview')==='1';
 let preview=location.protocol==='file:'||new URLSearchParams(location.search).get('preview')==='1';
 
-const ORDER_HTML='<object data="assets/prikaz_01_2026.pdf" type="application/pdf" style="width:100%;height:75vh;max-width:760px"><p>Если приказ не отображается, <a href="assets/prikaz_01_2026.pdf" target="_blank" rel="noopener">посмотрите PDF</a>.</p></object>';
+let orderPagePromise;
+async function renderOrderSheet(host){
+ host.style.cssText='width:100%;max-width:760px;margin:16px auto 0';
+ host.textContent='Загрузка приказа…';
+ try{
+  if(!orderPagePromise)orderPagePromise=(async()=>{
+   const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+   const pdf=await pdfjs.getDocument({url:'assets/prikaz_01_2026.pdf',isEvalSupported:false}).promise;
+   const page=await pdf.getPage(1);
+   const viewport=page.getViewport({scale:2.5});
+   const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const image=canvas.toDataURL('image/png');await pdf.destroy();return image;
+  })().catch(e=>{orderPagePromise=null;throw e;});
+  const src=await orderPagePromise;
+  const img=document.createElement('img');img.src=src;img.alt='Приказ № 01/2026 об аттестации рабочих мест';img.style.cssText='display:block;width:100%;height:auto;border-radius:4px;background:white;box-shadow:0 3px 12px #0004';
+  host.replaceChildren(img);
+ }catch(e){host.textContent='Не удалось загрузить лист приказа. ';const b=document.createElement('button');b.type='button';b.textContent='Повторить';b.onclick=()=>renderOrderSheet(host);host.append(b);const a=document.createElement('a');a.href='assets/prikaz_01_2026.pdf';a.target='_blank';a.rel='noopener';a.textContent=' Оригинал приказа';host.append(a);}
+}
 
 const pollOptions=['Мысленно уже под ёлкой','Гирлянды куплены, морально готовлюсь распутывать','Жду официального разрешения на веселье','Сначала закрою ноябрь','Мне нужна консультация енота'];
 async function contestRequest(body){const r=await fetch(API+'/functions/v1/participant-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,Authorization:'Bearer '+currentSession.access_token},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Ошибка конкурса');return d;}
@@ -107,7 +126,7 @@ function renderDay(detail,d){
  const block=document.createElement('section');block.className='announce-block '+color;const h=document.createElement('h3');h.textContent=emoji+' '+name;const p=document.createElement('p');p.textContent=d[key]||'Готовится';p.style.whiteSpace='pre-line';block.append(h,p);wrap.append(block);
  if(d.day===2&&key==='think')contestPanel(block);if(d.day===7&&key==='think'){contestPanel(block,2);const p=document.createElement('p');p.textContent='Фотоэкспресс: Машину времени пока не изобрели. Но мы умеем останавливать мгновения. Скоро открытие!';block.append(p);}
  if(d.day===1&&key==='read'){const b=document.createElement('button');b.textContent='Открыть легенду проекта →';const doc=document.createElement('div');doc.hidden=true;doc.innerHTML=`<img style="display:block;max-width:420px;width:100%;margin:0 auto 20px" alt="Парадный герб ВНЕ БАЛАНСА" src="assets/art-32b191143eef.webp"><div class="welcome-blocks"><section class="announce-block burgundy"><h2>Территория за балансом</h2><p class="lead">Автоматизация чудес и цифровизация волшебства.</p><p>Технологии будущего, тепло в настоящем и немного безумства из детства.</p><p><strong>В рабочее время автоматизируем процессы. В декабре — чудеса.</strong></p><p>Каждый день — новый конверт, новая история и новый повод сделать обычный рабочий день необычным. Все секреты пока оставим за дверью.</p></section><section class="announce-block emerald"><h2>Философия проекта</h2><p>Не все ценности можно отразить в бухгалтерском учёте!</p><p>Участие добровольное. Бумажная и электронная формы равнозначны. Присоединиться можно в любой день декабря.</p><p>Закрыть год с положительным сальдо эмоций, списать накопившуюся усталость и сформировать резерв хорошего настроения на 2027 год.</p><p class="welcome-gold">Лицензия на счастье — бессрочно!<br>Проверено. Чудеса случаются. Енот рекомендует. Вселенная не возражает.</p></section><section class="announce-block midnight"><h2>От автора</h2><p>Создано человеком с бухгалтерским образованием и творческими осложнениями — из маленьких идей для больших улыбок.</p><p>Специалист по автоматизации чудес, по совместительству нарушитель декабрьского спокойствия.</p></section></div>`;b.onclick=()=>{doc.hidden=!doc.hidden;b.textContent=doc.hidden?'Открыть легенду проекта →':'Свернуть легенду проекта ↑';};block.append(b,doc);}
- if(d.day===1&&key==='do'){const doc=document.createElement('div');doc.innerHTML=ORDER_HTML;block.append(doc);}
+ if(d.day===1&&key==='do'){const doc=document.createElement('div');block.append(doc);renderOrderSheet(doc);}
  if(d.day===1&&key==='think')pollPanel(block);
  if(d.day===3&&key==='think'){for(const [q,a] of [['Меня все ждут, но при моём приближении пытаются перенести.','Дедлайн'],['Меня постоянно собирают, проверяют, ищут и иногда теряют.','Первичные документы'],['Меня обещают начать с понедельника. Но понедельник каждый раз оказывается не тот.','Новая жизнь'],['Меня ждут весь месяц, а исчезаю я иногда за один вечер.','Зарплата'],['Меня составляют в декабре, а уже в январе начинают корректировать.','План на год'],['Меня нельзя поставить на баланс, но без меня никакой праздник не состоится.','Хорошее настроение']]){const x=document.createElement('details'),y=document.createElement('summary'),z=document.createElement('p');y.textContent=q;z.textContent=a;x.append(y,z);block.append(x);}voteReminder(block);}
  if(d.day===4&&key==='do')typeQuiz(block);
