@@ -170,12 +170,35 @@ function setPortalMode(mode,title,message){
  if(mode!=='normal'&&previous==='normal'){++requestVersion;allowed.clear();$('panel').hidden=true;$('content').replaceChildren();launched=false;}
  if(mode==='normal'&&previous!=='normal')tick();
 }
+let portalFailures=0, portalRetry=null;
+const connectionNotice=document.createElement('div');
+connectionNotice.hidden=true;
+connectionNotice.setAttribute('role','status');
+connectionNotice.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#204438;color:#f4d58c;padding:10px 16px;border:1px solid #d5b575;border-radius:12px;text-align:center;max-width:90vw';
+connectionNotice.textContent='Енот восстанавливает связь…';
+document.body.append(connectionNotice);
 async function checkPortal(){
- if(checkingPortal)return;checkingPortal=true;
- try{const r=await fetch(API+'/rest/v1/portal_control?id=eq.1&select=mode,title,message',{headers:{apikey:PUBLIC_KEY},cache:'no-store',signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw Error();const rows=await r.json();const row=rows[0];if(!row||!['normal','maintenance','emergency'].includes(row.mode))throw Error();
+ if(checkingPortal)return;
+ checkingPortal=true;
+ clearTimeout(portalRetry);
+ let timer;
+ try{
+ const controller=typeof AbortController==='function'?new AbortController():null;
+ const options={headers:{apikey:PUBLIC_KEY},cache:'no-store'};
+ if(controller)options.signal=controller.signal;
+ const rows=await Promise.race([
+ fetch(API+'/rest/v1/portal_control?id=eq.1&select=mode,title,message',options).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}),
+ new Promise((resolve,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('Timeout'));},15000);})
+ ]);
+ const row=rows[0];if(!row||!['normal','maintenance','emergency'].includes(row.mode))throw Error('Invalid portal mode');
+ portalFailures=0;connectionNotice.hidden=true;
  setPortalMode(row.mode,row.title,row.message);
- }catch{setPortalMode('offline','Связь с территорией чудес временно потеряна','Енот проверяет соединение. Бумажные чудеса продолжаются в штатном режиме.');}finally{checkingPortal=false;}
+ }catch{
+ portalFailures++;
+ if(portalMode==='normal'&&portalFailures<3){connectionNotice.hidden=false;}
+ else if(portalMode!=='maintenance'&&portalMode!=='emergency'){connectionNotice.hidden=true;setPortalMode('offline','Связь с территорией чудес временно потеряна','Енот проверяет соединение. Бумажные чудеса продолжаются в штатном режиме.');}
+ portalRetry=setTimeout(checkPortal,5000);
+ }finally{clearTimeout(timer);checkingPortal=false;}
 }
 $('retryPortal').onclick=checkPortal;
 setPortalMode('checking','Проверяем готовность территории чудес…','');
