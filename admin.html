@@ -144,8 +144,6 @@ async function loadDeliveryStats(){
  for(const [label,key] of [['Рабочие заказы','real_orders'],['Заказы сегодня','today_orders'],['Telegram · отправлено','telegram_sent'],['Telegram · ожидают отправки','telegram_pending'],['Telegram · не отправлено (лимит попыток)','telegram_failed'],['Telegram · повторные попытки','telegram_retried']]){
  const box=document.createElement('div');box.style.cssText='padding:10px;border:1px solid #957b48;border-radius:8px';const p=document.createElement('p');p.textContent=label;const n=document.createElement('strong');n.style.cssText='font-size:25px;color:'+((key==='telegram_failed'&&Number(s[key])>0)?'#ff967c':'#edcc88');n.textContent=s[key]==null?'—':s[key];box.append(p,n);grid.append(box);}
  root.append(grid);
- const d=document.createElement('details'),h=document.createElement('summary');h.textContent='Заказы по кабинетам (без тестовых и отменённых)';d.append(h);
- const rows=Array.isArray(s.by_seat)?s.by_seat:[];const max=Math.max(1,...rows.map(x=>Number(x.orders)||0));for(const x of rows){const p=document.createElement('p');p.textContent=x.seat+' · '+x.orders;const b=document.createElement('div');b.style.cssText='height:6px;border-radius:4px;background:#edcc88;width:'+Math.max(0,Number(x.orders)/max*100)+'%';d.append(p,b);}if(!rows.length)d.append(document.createTextNode('Пока нет заказов'));root.append(d);
  const note=document.createElement('p');note.textContent='Обновлено: '+new Date().toLocaleString('ru-RU',{timeZone:'Asia/Yekaterinburg'})+' (Пермь). Ошибки оформления до сохранения заказа пока не подключены к этому отчёту.';root.append(note);
  }catch(e){root.textContent='Статистика доставки недоступна: '+e.message;}finally{btn.disabled=false;}
 }
