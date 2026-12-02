@@ -180,18 +180,18 @@ function renderExpert(c){
  [/болит|боль|температур|тошн|кашел|здоров|заболел|плохо себя/i,'Ох, берегите себя. Енот не врач и не станет угадывать причину недомогания. Если симптомы сохраняются или усиливаются, обратитесь к медицинскому специалисту.','Здоровье — самый ценный актив. Серьёзные симптомы лучше обсудить с врачом, а не с пушистым экспертом.']
  ];
  function choose(a){const choices=a.filter(x=>x!==lastAnswer);return (choices.length?choices:a)[Math.floor(Math.random()*(choices.length||a.length))];}
- function answer(q){
+ let questionTopic='unknown';const groupTopics=["rest","work","finance","rest","work","work","communication","relationships","gifts","new_year","new_year","finance","food","food","rest","technology","wellbeing","wellbeing","home","other","humor","rest","work","planning","communication","other","hobbies","hobbies","relationships","relationships","rest","planning","other","hobbies","hobbies","hobbies","food","planning","communication","communication","other"];const extraTopics=['wellbeing','wellbeing','finance','work','rest','wellbeing'];function recordExpertTopic(topic){if(ownerPreview||!currentSession?.access_token)return;fetch(API+'/functions/v1/participant-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,Authorization:'Bearer '+currentSession.access_token},body:JSON.stringify({action:'expert_question',topic})}).catch(()=>{});}function answer(q){questionTopic='unknown';
  if(/суицид|убить себя|покончить с собой|самоубий|не хочу жить|боль в груди|болит грудь|не могу дышать|внезапная сильная головная боль|онемение|слабость в руке/i.test(q))return 'Это серьёзный вопрос. Пожалуйста, обратитесь за медицинской помощью. При непосредственной опасности или внезапных тяжёлых симптомах вызовите экстренную помощь. Если вам тяжело эмоционально, не оставайтесь с этим в одиночку — обратитесь к человеку, которому доверяете.';
- const x=extra.find(g=>g[0].test(q));if(x){lastTopic=x;return choose(x.slice(1));}
+ const x=extra.find(g=>g[0].test(q));if(x){questionTopic=extraTopics[extra.indexOf(x)]||'other';lastTopic=x;return choose(x.slice(1));}
  const normalized=q.replace(/ё/g,'е').toLowerCase();
  const matches=groups.filter(g=>g[0]!=='кто ты|енот|лицензи'&&new RegExp(g[0],'i').test(normalized));
  const a=matches.sort((a,b)=>{const score=g=>g[0].split('|').reduce((n,p)=>n+(new RegExp(p,'i').test(normalized)?p.length:0),0);return score(b)-score(a);})[0];
- if(a){lastTopic=a;return choose([a[1]+' '+a[2]+'\\n\\n'+a[3], 'Так, поправляю очки… '+a[2]+'\\n\\n'+a[3]]);}
+ if(a){questionTopic=groupTopics[groups.indexOf(a)]||'other';lastTopic=a;return choose([a[1]+' '+a[2]+'\\n\\n'+a[3], 'Так, поправляю очки… '+a[2]+'\\n\\n'+a[3]]);}
  if(/^(а почему|а как|и что|что делать|почему|как быть)[? .]*$/i.test(q)&&lastTopic){return 'Давайте разберёмся чуть подробнее. '+(lastTopic[0] instanceof RegExp?'Расскажите, что именно вас беспокоит.':'Что в этой ситуации для вас самое сложное?');}
  if(/кто ты|лицензи/i.test(q))return 'Я енот-эксперт, хранитель праздничного настроения. Лицензия отсутствует, хвост в наличии!';
  return choose(['Хм… Тут даже мой секретный талмуд задумался. Расскажите чуть подробнее, что случилось и чего бы вам хотелось?','Поправляю очки. Кажется, за этим вопросом скрывается целая история. Что именно вас волнует?','Енот внимательно слушает. Не хочу гадать на кофейной гуще — расскажите немного больше.']);
  }
- f.onsubmit=e=>{e.preventDefault();const q=f.elements.question.value.trim();if(!q||btn.disabled)return;add('Вы',q);f.reset();btn.disabled=true;const wait=add('🦝 Енот','Поправляю очки…');timer=setTimeout(()=>{wait.remove();lastAnswer=answer(q);add('🦝 Енот',lastAnswer);btn.disabled=false;},650);};
+ f.onsubmit=e=>{e.preventDefault();const q=f.elements.question.value.trim();if(!q||btn.disabled)return;add('Вы',q);f.reset();btn.disabled=true;const wait=add('🦝 Енот','Поправляю очки…');timer=setTimeout(()=>{wait.remove();lastAnswer=answer(q);recordExpertTopic(questionTopic);add('🦝 Енот',lastAnswer);btn.disabled=false;},650);};
  c.querySelector('#expertReset').onclick=()=>{clearTimeout(timer);renderExpert(c);};
 }
 
