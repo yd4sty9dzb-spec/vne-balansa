@@ -248,7 +248,7 @@ const launchAt=Date.parse('2026-12-01T00:00:00Z');
 const sectionMap={advent:'calendar',workbook:'book',raccoon:'raccoon',documents:'docs',fund:'fund'};
 let allowed=new Set(), requestVersion=0, launched=false;
 function memberAccess(){return ownerPreview||!!(currentSession&&currentSession.access_token&&currentSession.expires_at*1000>Date.now());}
-function sectionAccess(k){if(k==='certs')return !preview&&memberAccess()&&!!currentSession&&Number(currentParticipant)===7;return k==="calendar"||k==="book"||memberAccess();}
+function sectionAccess(k){if(k==='certs')return !preview&&memberAccess()&&!!currentSession;return k==="calendar"||k==="book"||memberAccess();}
 function dayOpening(i){if(i===1)return launchAt;let day=i-1;const weekday=new Date(Date.UTC(2026,11,i)).getUTCDay();if(weekday===0)day=i-2;if(weekday===1)day=i-3;return Date.UTC(2026,11,day,11);}
 async function refreshSections(){
  if(portalMode!=='normal'||testBook)return;
