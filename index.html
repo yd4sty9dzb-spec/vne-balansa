@@ -61,20 +61,21 @@ function drawDigitalBook(c,id,demo=false,profile={}){
 }
 
 
-function achievementItems(d){return [d.winner&&{id:'humor',title:'Свидетельство о выдающемся остроумии',contest:'Дополни фразу'},d.patent_winner&&{id:'patent',title:'Диплом лауреата Внебалансовой Нобелевской премии',contest:'Технологии будущего'}].filter(Boolean);}
+async function fetchMyAchievements(session){const r=await fetch(API+'/rest/v1/rpc/get_my_achievements',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.achievements))throw Error(d.message||'Награды недоступны');return d;}
+function achievementItems(d){return d.achievements.map(x=>({...x,id:'winner-'+x.id,title:Number(x.contest_id)===1?'Свидетельство о выдающемся остроумии':Number(x.contest_id)===2?'Диплом лауреата Внебалансовой Нобелевской премии':'Конкурсная награда',contest:x.contest_name}));}
 async function showAchievementNotice(){
  const session=currentSession,book=currentParticipant;if(!session||preview)return;
- try{const d=await profileAction({action:'certificates_view'});if(currentSession!==session||Number(d.profile?.id)!==Number(book))return;
+ try{const d=await fetchMyAchievements(session);if(currentSession!==session)return;
  const items=achievementItems(d).filter(x=>{try{return !localStorage.getItem('achievement-seen:'+book+':'+x.id)}catch{return true}});
  if(!items.length||document.getElementById('achievementNotice'))return;
  const box=document.createElement('dialog');box.id='achievementNotice';box.style.cssText='width:min(90vw,560px);max-height:85vh;overflow:auto;background:#193c30;color:#f5d68c;border:2px solid #d5b575;border-radius:18px;padding:24px;text-align:center;box-sizing:border-box';
  const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;box.append(e);return e;};
- add('h2','🏆 УРА! ВЫ ПОБЕДИЛИ!');add('p','Енот официально подтверждает ваши выдающиеся заслуги!');for(const x of items){add('h3',x.title);add('p','Конкурс «'+x.contest+'»');}add('p','Книжка № '+String(book).padStart(3,'0'));add('p','Ваше достижение принято к учёту и списанию не подлежит!');
+ add('h2','🏆 УРА! ВЫ ПОБЕДИЛИ!');add('p','Енот официально подтверждает ваши выдающиеся заслуги!');for(const x of items){add('h3',x.title);add('p','Конкурс «'+x.contest+'»');add('h3',x.nomination_name||'');add('p','Голосов: '+x.votes_count+' · Награда: '+x.reward_amount+' чудокоинов');}add('p','Книжка № '+String(book).padStart(3,'0'));add('p','Ваше достижение принято к учёту и списанию не подлежит!');
  const go=add('button','Перейти к моим достижениям');go.type='button';const close=add('button','Закрыть');close.type='button';go.onclick=()=>{box.close();show('book');};close.onclick=()=>box.close();box.addEventListener('close',()=>{for(const x of items){try{localStorage.setItem('achievement-seen:'+book+':'+x.id,'1')}catch{}}box.remove();},{once:true});document.body.append(box);box.showModal();
  }catch(e){console.warn('Achievements unavailable',e);}
 }
 async function renderAchievements(parent){const session=currentSession,book=currentParticipant;const section=document.createElement('section');section.className='announce-block emerald';const h=document.createElement('h3');h.textContent='🏆 Мои достижения';const body=document.createElement('div');body.textContent='Загружаем награды…';section.append(h,body);parent.append(section);
- try{const d=await profileAction({action:'certificates_view'});if(!section.isConnected||currentSession!==session||Number(d.profile?.id)!==Number(book))return;body.replaceChildren();const items=achievementItems(d);for(const x of items){const a=document.createElement('h3'),p=document.createElement('p');a.textContent='🏆 '+x.title;p.textContent='Победа в конкурсе «'+x.contest+'»';body.append(a,p);}for(const x of (d.issued||[]).filter(x=>x.certificate_type==='attestation')){const p=document.createElement('p');p.textContent='📜 Заключение аттестационной комиссии';body.append(p);}if(!body.childNodes.length)body.textContent='Ваши будущие награды появятся здесь.';}catch(e){body.textContent='Награды временно недоступны.';}
+ try{const d=await fetchMyAchievements(session);if(!section.isConnected||currentSession!==session)return;body.replaceChildren();const items=achievementItems(d);for(const x of items){const a=document.createElement('h3'),p=document.createElement('p');a.textContent='🏆 '+x.title;p.textContent='Победа в конкурсе «'+x.contest+'» · '+(x.nomination_name||'')+' · Голосов: '+x.votes_count+' · Награда: '+x.reward_amount+' чудокоинов';body.append(a,p);}for(const x of (d.issued||[]).filter(x=>x.certificate_type==='attestation')){const p=document.createElement('p');p.textContent='📜 Заключение аттестационной комиссии';body.append(p);}if(!body.childNodes.length)body.textContent='Ваши будущие награды появятся здесь.';}catch(e){body.textContent='Награды временно недоступны.';}
 }
 function renderBook(c,mode='login'){
  c.replaceChildren();
