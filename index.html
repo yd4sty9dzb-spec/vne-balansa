@@ -187,11 +187,22 @@ function renderDay(detail,d){
  }
 }
 
+async function renderMyCertificateOrders(parent){
+ const session=currentSession;if(!session||preview)return;
+ const section=document.createElement('section');section.className='announce-block emerald';parent.append(section);
+ const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;section.append(e);return e;};
+ add('h3','📜 Мои заказы справок');const status=add('p','Загружаем заказы…');
+ try{const r=await fetch(API+'/rest/v1/rpc/get_my_certificate_orders',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.orders))throw Error('Заказы временно недоступны');if(currentSession!==session||!section.isConnected)return;
+ status.textContent=d.orders.length?'':'У вас пока нет заказов.';
+ const labels={new:'Заказана',processing:'В подготовке',ready:'Готова к выдаче',arrived:'Вы ожидаете в МФЦ',issued:'Выдана',cancelled:'Отменена'};
+ for(const o of d.orders){add('h4','Заказ № '+o.order_number+' · '+o.certificate_name);add('p',labels[o.status]||'Статус уточняется');if(o.status==='ready')add('p','Ваша справка готова! Обратитесь в МФЦ, выберите «Получить справку» и введите номер заказа.');}
+ }catch(e){status.textContent='Не удалось загрузить заказы. Попробуйте позже.';}
+}
 async function renderCertificates(c){
  const root=document.createElement('div');c.append(root);
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
  const banner=document.createElement('img');banner.src='assets/art-36e3df9ec96b.webp';banner.alt='Бюро внебалансовых справок ОПГ «ЧУДО»';banner.style.cssText='display:block;width:100%;height:auto;border-radius:16px;margin:0 auto 18px;box-shadow:0 5px 22px #0004';root.append(banner);add(root,'h2','Чудеса действительны и без печати. Но с печатью — торжественнее!');
- add(root,'p','Здесь выдают документы, которые нигде не требуют, но всем приятно получить.');
+ add(root,'p','Здесь выдают документы, которые нигде не требуют, но всем приятно получить.');void renderMyCertificateOrders(root);
  if(!preview&&!currentSession){const b=add(root,'button','Войти в личное дело');b.onclick=()=>show('book');return;}
  try{
  const d=preview?{profile:{id:7,nickname:'Агент 007'},poll:true,entry:true,vote:true,winner:false,issued:[]}:await profileAction({action:'certificates_view'});
