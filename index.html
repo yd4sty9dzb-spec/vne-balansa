@@ -248,7 +248,7 @@ const launchAt=Date.parse('2026-12-01T00:00:00Z');
 const sectionMap={advent:'calendar',workbook:'book',raccoon:'raccoon',documents:'docs',fund:'fund'};
 let allowed=new Set(), requestVersion=0, launched=false;
 function memberAccess(){return ownerPreview||!!(currentSession&&currentSession.access_token&&currentSession.expires_at*1000>Date.now());}
-function sectionAccess(k){if(k==='certs')return false;return k==="calendar"||k==="book"||memberAccess();}
+function sectionAccess(k){if(k==='certs')return !preview&&memberAccess()&&!!currentSession&&Number(currentParticipant)===7;return k==="calendar"||k==="book"||memberAccess();}
 function dayOpening(i){if(i===1)return launchAt;let day=i-1;const weekday=new Date(Date.UTC(2026,11,i)).getUTCDay();if(weekday===0)day=i-2;if(weekday===1)day=i-3;return Date.UTC(2026,11,day,11);}
 async function refreshSections(){
  if(portalMode!=='normal'||testBook)return;
@@ -257,7 +257,7 @@ async function refreshSections(){
  if((!preview&&Date.now()<launchAt))return;
  if(currentSession&&currentSession.expires_at*1000<=Date.now()){currentSession=null;currentParticipant=null;}
  const headers={apikey:PUBLIC_KEY};if(currentSession)headers.Authorization='Bearer '+currentSession.access_token;
- try{const r=await boundedFetch(API+'/rest/v1/site_sections?select=code,title&order=sort_order',{headers,cache:'no-store'});if(!r.ok)throw Error();const rows=await r.json();if(!Array.isArray(rows))throw Error();if(version!==requestVersion)return;allowed=new Set(rows.map(x=>sectionMap[x.code]).filter(Boolean));if(Date.now()<Date.parse('2026-12-04T00:00:00+05:00'))allowed.delete('fund');allowed.delete('certs');$('accessStatus').textContent=allowed.size?'':'Разделы пока недоступны.';$('refreshAccess').hidden=true;}
+ try{const r=await boundedFetch(API+'/rest/v1/site_sections?select=code,title&order=sort_order',{headers,cache:'no-store'});if(!r.ok)throw Error();const rows=await r.json();if(!Array.isArray(rows))throw Error();if(version!==requestVersion)return;allowed=new Set(rows.map(x=>sectionMap[x.code]).filter(Boolean));if(Date.now()<Date.parse('2026-12-04T00:00:00+05:00'))allowed.delete('fund');allowed.delete('certs');if(sectionAccess('certs'))allowed.add('certs');$('accessStatus').textContent=allowed.size?'':'Разделы пока недоступны.';$('refreshAccess').hidden=true;}
  catch{if(version!==requestVersion)return;$('accessStatus').textContent='Связь нестабильна. Доступные разделы сохранены.';$('refreshAccess').hidden=false;setTimeout(()=>{if(version===requestVersion&&portalMode==='normal'&&!document.hidden)refreshSections();},30000);return;}
  allowed=new Set([...allowed].filter(sectionAccess));
  for(const b of $('menu').children)b.hidden=!allowed.has(b.dataset.section);
