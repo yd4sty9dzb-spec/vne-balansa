@@ -256,10 +256,10 @@ function tangoHQPreview(o,sample=false){
  const sheet=add(d.body,'article',''),img=add(sheet,'img','');img.alt='';
  const fields=[];function field(value,x,y,width,height,size,color,bg){const e=add(sheet,'div',value);e.className='field';e.style.cssText='left:'+x+'%;top:'+y+'%;width:'+width+'%;height:'+height+'%;font-size:'+size+'px;font-weight:bold;color:'+color+';background:'+(bg||'transparent');fields.push([e,size]);return e;}
  field(String(o.participant_id).padStart(3,'0')+'/15',44,26.35,17,2.1,19,'#382518','#f9e9c9');
- field(o.nickname||'Соучастник',12,29.3,76,1.45,17,'#234b38');
+ field(o.nickname||'Соучастник',12,28.65,76,2.1,23,'#234b38');
  field(rank,13,40.3,74,7.1,27,'#ffe5a0');
  field('Дата аттестации: '+new Date(date).toLocaleDateString('ru-RU',{timeZone:'Asia/Yekaterinburg'}),48,70.3,43,1.8,15,'#382518');
- field(sample?'ОБРАЗЕЦ — НЕ ВЫДАН':'Заказ № '+o.order_number,48,85,42,2,15,'#382518');
+ if(sample)field('ОБРАЗЕЦ — НЕ ВЫДАН',48,85,42,2,15,'#382518');
  field('Шуточный документ',48,88,42,1.5,12,'#76532e');
  const print=add(d.body,'button','Распечатать');print.disabled=true;
  function fit(){let ok=true;for(const [e,max] of fields){let n=max;e.style.fontSize=n+'px';while((e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&n>12){n-=.5;e.style.fontSize=n+'px';}if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)ok=false;}print.disabled=!ok;print.textContent=ok?'Распечатать':'Текст не помещается';}
