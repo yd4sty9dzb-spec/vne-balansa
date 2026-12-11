@@ -257,6 +257,7 @@ if(demo){form();return;}add(body,'p','Проверяем результат…')
 }
 function renderDay(detail,d){
  const wrap=document.createElement('div');wrap.className='dayblocks';detail.append(wrap);
+ if(d.day===12||d.day===13){for(const [heading,value] of [[d.mission,d.read],[d.day===12?'Идея для всей семьи — бесценный актив':'Идея для отдыха — напиток вне баланса',d.do+'\n\n'+d.think.replace(/^(Бесценный актив\.|Напиток вне баланса\.)\s*/,'')]]){const section=document.createElement('section');section.className='announce-block emerald';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=heading;p.textContent=value;p.style.whiteSpace='pre-line';section.append(h,p);wrap.append(section);}return;}
  if(d.day===5||d.day===6){for(const [heading,value] of [[d.mission,d.read],['Идея для всей семьи',d.do]]){const s=document.createElement('section');s.className='announce-block emerald';const a=document.createElement('h3'),p=document.createElement('p');a.textContent=heading;p.textContent=value;s.append(a,p);wrap.append(s);}return;}
  for(const [name,key,color,emoji] of [['Миссия','mission','burgundy','✦'],['Почитай','read','emerald','📖'],['Попробуй','do','midnight','🎨'],['Поиграй','think','burgundy','🎲']]){
  const block=document.createElement('section');block.className='announce-block '+color;const h=document.createElement('h3');h.textContent=emoji+' '+name;const p=document.createElement('p');p.textContent=d[key]||'Готовится';p.style.whiteSpace='pre-line';block.append(h,p);wrap.append(block);
