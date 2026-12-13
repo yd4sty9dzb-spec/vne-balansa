@@ -180,7 +180,7 @@ async function contestRequest(body){const r=await fetch(API+'/functions/v1/parti
 function contestPanel(block,contestId=1){
  const patent=contestId===2, dictionary=contestId===3, titled=patent||dictionary;
  const area=document.createElement('div');block.append(area);area.className='contestbox';
- const nominations=dictionary?[{id:7,title:"Самое смешное слово"},{id:8,title:"Самое точное слово"},{id:9,title:"Самое оригинальное слово"}]:patent?[{id:4,title:'Прорыв в бухгалтерии будущего'},{id:5,title:'Во благо человечества'},{id:6,title:'Гениальное безумие'}]:[{id:1,title:'До слёз'},{id:2,title:'Бухгалтерский юмор'},{id:3,title:'Неожиданный поворот'}];
+ const nominations=dictionary?[{id:7,title:"Лингвистический прорыв года"},{id:8,title:"Наконец-то это кто-то назвал!"},{id:9,title:"Рекомендовано к повсеместному употреблению"}]:patent?[{id:4,title:'Прорыв в бухгалтерии будущего'},{id:5,title:'Во благо человечества'},{id:6,title:'Гениальное безумие'}]:[{id:1,title:'До слёз'},{id:2,title:'Бухгалтерский юмор'},{id:3,title:'Неожиданный поворот'}];
  const demo=preview;let demoVote=false;
  function el(tag,text,parent=area){const x=document.createElement(tag);x.textContent=text;parent.append(x);return x;}
  async function load(){area.replaceChildren();el('h3',dictionary?'📖 Толковый словарь новогодних чудес':patent?'Патентное бюро технологий будущего':'🎄 Ёлка с чувством юмора');el('p',dictionary?'15 декабря 08:00 – 16 декабря 23:59 — приём работ • 17 декабря 10:30 – 18 декабря 14:00 — голосование • 18 декабря — итоги. Время Перми.':patent?'7–8 декабря — заявки • 9 декабря — голосование • 10 декабря — премия.':'2 декабря — приём работ • 3 декабря — голосование • 4 декабря — итоги.');
