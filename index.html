@@ -306,7 +306,7 @@ function renderDay(detail,d){
  if(d.day===14&&key==='think')superheroQuiz(block);
  if(d.day===15&&key==='do'){contestPanel(block,3);}
  if(d.day===15&&key==='think'){const fold=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Открыть новогодний кроссворд';fold.append(summary);block.append(fold);crosswordPanel(fold);}
- if(d.day===16&&key==='do'){const b=document.createElement('button');b.type='button';b.textContent='Толковый словарь новогодних чудес →';const target=document.createElement('div');target.hidden=true;b.onclick=()=>{target.hidden=!target.hidden;if(!target.hidden&&!target.childNodes.length)contestPanel(target,3);};block.append(b,target);}
+ 
 
  if(d.day===16&&key==='think'){const q=document.createElement('button');q.type='button';q.textContent='Узнать уровень запаханности →';const target=document.createElement('section');target.hidden=true;q.onclick=()=>{if(!horseReady())return;target.hidden=!target.hidden;if(!target.hidden&&!target.childNodes.length)horseQuiz(target);};block.append(q,target);}
  if(d.day===16&&key==='read'){const b=document.createElement('button');b.type='button';b.textContent='Конь вне баланса →';b.onclick=()=>openHorse();block.append(b);}
