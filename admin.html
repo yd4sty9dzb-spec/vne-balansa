@@ -276,7 +276,18 @@ function tangoHQPreview(o,sample=false){
  img.onload=fit;img.onerror=()=>{print.disabled=true;print.textContent='Бланк не загрузился';};img.src=new URL('certificates/certificate-15.png',location.href).href;
  print.onclick=()=>{if(img.naturalWidth){fit();if(!print.disabled)w.print();}};add(d.body,'button','Закрыть').onclick=()=>w.close();
 }
+function horseHQPreview(o,sample=false){
+const code=String(o.certificate_code),q=o.certificate_data||{},quiz=code==='17',score=Number(q.score);
+const ranks=['Вольный мустанг','Служебный рысак','Заслуженная рабочая лошадь','Лошадь, вышедшая за пределы баланса'];
+const conclusions=['Работаешь, но не позволяешь надеть на себя хомут. Конь восхищён твоим талантом жить.','Уверенно движешься к цели, но галоп не предусмотрен должностной инструкцией.','На тебе держится половина хозяйства. Вторая половина подозревает, что тоже держится на тебе.','ТПРУУУ! Сними хомут, выпей чай и временно прекрати спасать человечество.'];
+if(quiz?(!Number.isInteger(score)||q.score==null||score<0||score>21):(!q.service||!q.answer)){alert('В заказе отсутствуют данные справки');return;}
+const w=window.open('','_blank');if(!w){alert('Разрешите всплывающие окна');return;}const d=w.document;d.title='Документ Коня № '+o.order_number;
+const add=(p,t,v,cls)=>{const e=d.createElement(t);e.textContent=v;if(cls)e.className=cls;p.append(e);return e;};
+add(d.head,'style',`@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Georgia,serif;color:#172e26;text-align:center}article{width:190mm;min-height:260mm;margin:8px auto;padding:12mm;border:5px double #9d7837;background:white;display:flex;flex-direction:column;gap:4mm;overflow-wrap:anywhere}h1,h2,p{margin:0}h1{font-size:30px}h2{font-size:23px}p{font-size:18px;line-height:1.4}.rule{border-top:1px solid #9d7837;padding-top:5mm}.name{font-size:28px;font-weight:bold}.result{border:2px solid #9d7837;padding:7mm}.pct{font-size:46px;font-weight:bold}.foot{margin-top:auto}.small{font-size:13px}button{padding:12px;margin:10px}@media print{body{background:white}article{margin:0;break-inside:avoid}button{display:none}}`);
+const a=add(d.body,'article','');add(a,'h2','ТЕРРИТОРИЯ ЧУДЕС');add(a,'p','Бюро рационального безделья и восстановления жизненных сил');add(a,'h1',quiz?'СВИДЕТЕЛЬСТВО о степени запаханности':'СПРАВКА ОТ КОНЯ','rule');add(a,'p','Заказ № '+o.order_number+' · '+new Date(o.created_at).toLocaleDateString('ru-RU',{timeZone:'Asia/Yekaterinburg'}),'small');add(a,'p',o.nickname||'Соучастник','name');const b=add(a,'section','','result');if(quiz){const k=score<=5?0:score<=10?1:score<=15?2:3;add(b,'p','Индекс запаханности');add(b,'p',Math.round(score/21*100)+'%','pct');add(b,'h2',ranks[k]);add(b,'p',conclusions[k]);}else{add(b,'h2',q.service);add(b,'p',q.answer);}add(a,'p',quiz?'Предъявитель имеет безусловное право на отдых независимо от состояния оборотно-сальдовой ведомости.':'Справка действительна до полного восстановления жизненных сил.');const foot=add(a,'footer','','foot');add(foot,'h2','Конь ВНЕ БАЛАНСА');add(foot,'p','Внештатный эксперт по вопросам отдыха');add(foot,'p','Хватит пахать. Пора жить!');add(foot,'p',sample?'ОБРАЗЕЦ — НЕ ВЫДАН':'Шуточный документ','small');add(d.body,'button','Распечатать').onclick=()=>w.print();add(d.body,'button','Закрыть').onclick=()=>w.close();
+}
 function certificateHQPreview(o, sample=false){
+ if(['16','17'].includes(String(o.certificate_code)))return horseHQPreview(o,sample);
  if(String(o.certificate_code)==='15')return tangoHQPreview(o,sample);
  if(String(o.certificate_code)==='11')return patentHQPreview(o,sample);
  const d={poll:true,entry:true,vote:true,winner:true,patent:o.certificate_data?.patent,patent_winner:true};
